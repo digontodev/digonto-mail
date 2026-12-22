@@ -1,0 +1,42 @@
+{
+  "slug": "digonto-mail",
+  "name": "Digonto Mail",
+  "version": "1.0.0",
+  "comment": "E-mail, calendar and tasks - offline reading, no tracking pictures, standard calendar files",
+  "entry": "digonto_mail.py",
+  "files": [
+    "digonto_mail.py",
+    "mailkit",
+    "digonto_ui.py",
+    "digonto_frame.py",
+    "assets",
+    "requirements.txt",
+    "README.txt"
+  ],
+  "requirements": "requirements.txt",
+  "check": "import PySide6.QtWidgets; import keyring, icalendar, dateutil.rrule; import mailkit.net, mailkit.calendar",
+  "needs_tk": false,
+  "apt": [
+    "libxcb-cursor0"
+  ],
+  "macos_min": 11,
+  "categories": "Network;Email;Office;Calendar;",
+  "keywords": "mail;email;e-mail;imap;smtp;calendar;tasks;todo;ics;gmx;webde;",
+  "wm_class": "digonto-mail",
+  "mime": [
+    "x-scheme-handler/mailto",
+    "text/calendar"
+  ],
+  "urls": true,
+  "legacy": {
+    "linux": [],
+    "darwin": [],
+    "windows": []
+  },
+  "extensions": [
+    ".ics"
+  ],
+  "uti": [
+    "com.apple.ical.ics"
+  ]
+}
