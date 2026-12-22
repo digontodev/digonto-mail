@@ -1,7 +1,7 @@
 {
   "slug": "digonto-mail",
   "name": "Digonto Mail",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "comment": "E-mail, calendar and tasks - offline reading, no tracking pictures, standard calendar files",
   "entry": "digonto_mail.py",
   "files": [
