@@ -37,7 +37,7 @@ jobs:
           set -o pipefail
           cd ios
           xcodebuild -project DigontoMail.xcodeproj -target DigontoMail -sdk iphoneos -configuration Release \
-            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > xb.log 2>&1 || { grep -E "error:" xb.log | sort -u | head -80; tail -15 xb.log; exit 1; }
           test -d "build/Release-iphoneos/Digonto Mail.app"
           mkdir -p Payload && cp -R "build/Release-iphoneos/Digonto Mail.app" Payload/
           zip -qry digonto-mail-ios-unsigned.ipa Payload
