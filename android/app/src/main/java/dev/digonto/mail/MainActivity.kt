@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         val frame = FrameLayout(this)
         frame.addView(scroll)
         frame.addView(TextView(this).apply {
-            text = "✎  Write"; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(Dg.DEEP); gravity = Gravity.CENTER
+            text = "✎  Write"; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setPadding(dp(22), dp(14), dp(22), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Dg.ROSE, Dg.AMBER)).apply { cornerRadius = dpf(28f) }
             elevation = dpf(6f)
@@ -105,7 +105,7 @@ class MainActivity : AppCompatActivity() {
     private fun row(acc: Account, h: Header) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(14), dp(10), dp(14), dp(10))
-        background = GradientDrawable().apply { cornerRadius = dpf(12f); setColor(Color.WHITE); setStroke(dp(1), if (h.seen) Dg.LINE else Dg.ROSE) }
+        background = GradientDrawable().apply { cornerRadius = dpf(12f); setColor(Dg.CARD); setStroke(dp(1), if (h.seen) Dg.LINE else Dg.ROSE) }
         val top = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
         top.addView(TextView(this@MainActivity).apply {
             text = (if (h.flagged) "★ " else "") + h.from; textSize = 15f; setTextColor(Dg.INK); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
