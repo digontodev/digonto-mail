@@ -177,7 +177,7 @@ struct MailboxView: View {
                 Button("Edit this account") { editing = acc }
             } label: { Image(systemName: "person.crop.circle").font(.title2).foregroundStyle(.white) }
             Button { box.compose = Draft() } label: {
-                Image(systemName: "square.and.pencil").font(.title3.bold()).foregroundStyle(Dg.deep).padding(10).background(Circle().fill(Dg.main))
+                Image(systemName: "square.and.pencil").font(.title3.bold()).foregroundStyle(.white).padding(10).background(Circle().fill(Dg.main))
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
