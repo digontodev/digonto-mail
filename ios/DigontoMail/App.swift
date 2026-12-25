@@ -32,8 +32,11 @@ struct DigontoMailApp: App {
     @StateObject private var box = MailBox()
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(box).tint(Dg.wine)
-                .onOpenURL { box.mailto($0) }
+            OpeningHost(title: "Digonto Mail") {
+                RootView().environmentObject(box).tint(Dg.wine)
+                    .onOpenURL { box.mailto($0) }
+        
+            }
         }
     }
 }
