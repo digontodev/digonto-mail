@@ -1,7 +1,7 @@
 {
   "slug": "digonto-mail",
   "name": "Digonto Mail",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "comment": "E-mail, calendar and tasks - offline reading, no tracking pictures, standard calendar files",
   "entry": "digonto_mail.py",
   "files": [
@@ -11,7 +11,9 @@
     "digonto_frame.py",
     "assets",
     "requirements.txt",
-    "README.txt"
+    "README.txt",
+    "digonto_i18n.py",
+    "i18n"
   ],
   "requirements": "requirements.txt",
   "check": "import PySide6.QtWidgets; import keyring, icalendar, dateutil.rrule; import mailkit.net, mailkit.calendar",

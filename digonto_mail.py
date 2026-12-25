@@ -1,5 +1,11 @@
 """Digonto Mail - e-mail, calendar and tasks in one app. Mail stays readable offline (local cache), pictures from
 the internet are blocked until you allow them, passwords live in the system's password safe."""
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import datetime as dt
 import os
 import queue
@@ -163,36 +169,36 @@ class AccountDialog(QDialog):
 
     def __init__(self, parent, acc=None):
         super().__init__(parent)
-        self.setWindowTitle("E-mail account")
+        self.setWindowTitle(_t("E-mail account"))
         self.acc = acc
         self.result_acc = None
         f = QFormLayout(self)
         self.email = QLineEdit(acc.email if acc else "")
-        self.email.setPlaceholderText("you@example.org")
+        self.email.setPlaceholderText(_t("you@example.org"))
         self.email.editingFinished.connect(self._guess)
         f.addRow("E-mail", self.email)
         self.name = QLineEdit(acc.name if acc else "")
-        self.name.setPlaceholderText("Your name (people see it)")
+        self.name.setPlaceholderText(_t("Your name (people see it)"))
         f.addRow("Name", self.name)
         self.pw = QLineEdit()
         self.pw.setEchoMode(QLineEdit.Password)
-        self.pw.setPlaceholderText("Password or app password" + (" (leave empty to keep)" if acc else ""))
+        self.pw.setPlaceholderText(_t("Password or app password") + (" (leave empty to keep)" if acc else ""))
         f.addRow("Password", self.pw)
-        self.remember = QCheckBox("Keep the password in this computer's password safe")
+        self.remember = QCheckBox(_t("Keep the password in this computer's password safe"))
         self.remember.setChecked(True)
         f.addRow("", self.remember)
         self.hint = QLabel("")
         self.hint.setWordWrap(True)
         self.hint.setStyleSheet("color:#F0C95A;")
         f.addRow("", self.hint)
-        self.more = QCheckBox("Server settings")
+        self.more = QCheckBox(_t("Server settings"))
         f.addRow("", self.more)
         self.srv = QWidget()
         sf = QFormLayout(self.srv)
         sf.setContentsMargins(0, 0, 0, 0)
         self.imap_host = QLineEdit()
         self.imap_port = QLineEdit("993")
-        self.imap_ssl = QCheckBox("SSL")
+        self.imap_ssl = QCheckBox(_t("SSL"))
         self.imap_ssl.setChecked(True)
         r = QHBoxLayout()
         r.addWidget(self.imap_host, 1)
@@ -209,11 +215,11 @@ class AccountDialog(QDialog):
         r2.addWidget(self.smtp_sec)
         sf.addRow("Outgoing (SMTP)", r2)
         self.user = QLineEdit()
-        self.user.setPlaceholderText("usually your e-mail address")
+        self.user.setPlaceholderText(_t("usually your e-mail address"))
         sf.addRow("User name", self.user)
         self.sig = QPlainTextEdit()
         self.sig.setMaximumHeight(70)
-        self.sig.setPlaceholderText("Signature (optional)")
+        self.sig.setPlaceholderText(_t("Signature (optional)"))
         sf.addRow("Signature", self.sig)
         self.srv.setVisible(False)
         self.more.toggled.connect(self.srv.setVisible)
@@ -223,9 +229,9 @@ class AccountDialog(QDialog):
         f.addRow(self.msg)
         row = QHBoxLayout()
         row.addStretch(1)
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(_t("Cancel"))
         cancel.clicked.connect(self.reject)
-        self.ok = QPushButton("Check and save")
+        self.ok = QPushButton(_t("Check and save"))
         ui.primary(self.ok)
         self.ok.clicked.connect(self._check)
         row.addWidget(cancel)
@@ -274,14 +280,14 @@ class AccountDialog(QDialog):
             self._guess()
         a = self._collect()
         if "@" not in a.email or not a.imap_host:
-            self.msg.setText("Type your e-mail address (and the server settings if they are not found).")
+            self.msg.setText(_t("Type your e-mail address (and the server settings if they are not found)."))
             return
         pw = self.pw.text() or accs.get_password(a) or ""
         if not pw:
-            self.msg.setText("Type the password.")
+            self.msg.setText(_t("Type the password."))
             return
         self.ok.setEnabled(False)
-        self.msg.setText("Checking …")
+        self.msg.setText(_t("Checking …"))
         self._pending = (a, pw)
 
         def work():
@@ -330,7 +336,7 @@ class Compose(QMainWindow):
         self.cc = QLineEdit(cc)
         f.addRow("Cc", self.cc)
         self.bcc = QLineEdit()
-        self.bcc.setPlaceholderText("Bcc: the others do not see these addresses")
+        self.bcc.setPlaceholderText(_t("Bcc: the others do not see these addresses"))
         f.addRow("Bcc", self.bcc)
         self.subject = QLineEdit(subject)
         f.addRow("Subject", self.subject)
@@ -349,11 +355,11 @@ class Compose(QMainWindow):
             self.att.addItem(f"📎 {p['name']}  ({p['size'] // 1024} KB)")
         f.addRow("Attachments", self.att)
         row = QHBoxLayout()
-        add = QPushButton("📎 Attach …")
+        add = QPushButton(_t("📎 Attach …"))
         add.clicked.connect(self.add_files)
         row.addWidget(add)
         row.addStretch(1)
-        self.send_btn = QPushButton("Send")
+        self.send_btn = QPushButton(_t("Send"))
         ui.primary(self.send_btn)
         self.send_btn.clicked.connect(self.send)
         row.addWidget(self.send_btn)
@@ -376,7 +382,7 @@ class Compose(QMainWindow):
         return next((a for a in self.win.accounts if a.id == aid), None)
 
     def add_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Attach", os.path.expanduser("~"))
+        files, _ = QFileDialog.getOpenFileNames(self, _t("Attach"), os.path.expanduser("~"))
         for p in files:
             self.files.append(p)
             self.att.addItem(f"📎 {os.path.basename(p)}  ({os.path.getsize(p) // 1024} KB)")
@@ -397,7 +403,7 @@ class Compose(QMainWindow):
         if it is None:
             return
         m = QMenu(self)
-        m.addAction("Remove", lambda: self._remove_att(self.att.row(it)))
+        m.addAction(_t("Remove"), lambda: self._remove_att(self.att.row(it)))
         m.exec(self.att.mapToGlobal(pos))
 
     def _remove_att(self, row):
@@ -413,9 +419,9 @@ class Compose(QMainWindow):
         if a is None:
             return
         if not self.to.text().strip() and not self.cc.text().strip() and not self.bcc.text().strip():
-            QMessageBox.information(self, "Send", "Type who gets the mail (To).")
+            QMessageBox.information(self, _t("Send"), "Type who gets the mail (To).")
             return
-        if not self.subject.text().strip() and QMessageBox.question(self, "Send", "Send without a subject?") \
+        if not self.subject.text().strip() and QMessageBox.question(self, _t("Send"), "Send without a subject?") \
                 != QMessageBox.Yes:
             return
         import tempfile
@@ -429,14 +435,14 @@ class Compose(QMainWindow):
         msg = mm.build(a, self.to.text(), self.subject.text(), self.body.toPlainText(), self.cc.text(),
                        self.bcc.text(), paths, self.reply_msg)
         self.send_btn.setEnabled(False)
-        self.send_btn.setText("Sending …")
+        self.send_btn.setText(_t("Sending …"))
         self.win.send_mail(a, msg, self)
 
     def done(self, err):
         if err:
             self.send_btn.setEnabled(True)
-            self.send_btn.setText("Send")
-            QMessageBox.warning(self, "Send", err)
+            self.send_btn.setText(_t("Send"))
+            QMessageBox.warning(self, _t("Send"), err)
         else:
             self.close()
 
@@ -444,18 +450,18 @@ class Compose(QMainWindow):
 class EventDialog(QDialog):
     def __init__(self, parent, cals, start, ev=None, cal_name=None):
         super().__init__(parent)
-        self.setWindowTitle("Event")
+        self.setWindowTitle(_t("Event"))
         self.cals, self.ev = cals, ev
         f = QFormLayout(self)
         self.title = QLineEdit(str(ev.get("SUMMARY", "")) if ev else "")
-        self.title.setPlaceholderText("What?")
+        self.title.setPlaceholderText(_t("What?"))
         f.addRow("Title", self.title)
         self.cal = QComboBox()
         self.cal.addItems([c.name for c in cals.calendars()])
         if cal_name:
             self.cal.setCurrentText(cal_name)
         f.addRow("Calendar", self.cal)
-        self.allday = QCheckBox("All day")
+        self.allday = QCheckBox(_t("All day"))
         f.addRow("", self.allday)
         self.start = QDateTimeEdit()
         self.start.setCalendarPopup(True)
@@ -499,13 +505,13 @@ class EventDialog(QDialog):
         f.addRow("Notes", self.notes)
         row = QHBoxLayout()
         if ev is not None:
-            rm = QPushButton("Delete")
+            rm = QPushButton(_t("Delete"))
             rm.clicked.connect(self._delete)
             row.addWidget(rm)
         row.addStretch(1)
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(_t("Cancel"))
         cancel.clicked.connect(self.reject)
-        ok = QPushButton("Save")
+        ok = QPushButton(_t("Save"))
         ui.primary(ok)
         ok.clicked.connect(self._save)
         row.addWidget(cancel)
@@ -530,7 +536,7 @@ class EventDialog(QDialog):
         self.accept()
 
     def _delete(self):
-        if QMessageBox.question(self, "Event", "Delete this event" + (" (every time it repeats)" if "RRULE" in
+        if QMessageBox.question(self, _t("Event"), "Delete this event" + (" (every time it repeats)" if "RRULE" in
                                                                        self.ev else "") + "?") == QMessageBox.Yes:
             self.cals.delete_event(str(self.ev["UID"]))
             self.accept()
@@ -660,10 +666,10 @@ class Main(QMainWindow):
         self.nav.currentItemChanged.connect(self._nav_pick)
         self.nav.setContextMenuPolicy(Qt.CustomContextMenu)
         self.nav.customContextMenuRequested.connect(self._nav_menu)
-        write = QPushButton("✉  Write")
+        write = QPushButton(_t("✉  Write"))
         ui.primary(write)
         write.clicked.connect(lambda: self.compose())
-        addacc = QPushButton("+ Account")
+        addacc = QPushButton(_t("+ Account"))
         addacc.clicked.connect(self.add_account)
         lv = QVBoxLayout()
         lv.setContentsMargins(8, 8, 0, 8)
@@ -675,7 +681,7 @@ class Main(QMainWindow):
         left.setMaximumWidth(270)
         # ---- mail page
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search mail … (Ctrl+F)")
+        self.search.setPlaceholderText(_t("Search mail … (Ctrl+F)"))
         self.search.textChanged.connect(lambda _t: self.fill_list())
         self.list = QTreeWidget()
         self.list.setHeaderLabels(["", "From", "Subject", "Date"])
@@ -719,7 +725,7 @@ class Main(QMainWindow):
         pb.setContentsMargins(0, 0, 0, 0)
         self.pics_lab = QLabel()
         pb.addWidget(self.pics_lab)
-        sp = QPushButton("Show pictures")
+        sp = QPushButton(_t("Show pictures"))
         sp.clicked.connect(self.show_pictures)
         pb.addWidget(sp)
         pb.addStretch(1)
@@ -739,7 +745,7 @@ class Main(QMainWindow):
         rv.addWidget(self.att_bar)
         rv.addWidget(self.view, 1)
         self.reader = QStackedWidget()
-        empty = QLabel("Choose a mail on the left.")
+        empty = QLabel(_t("Choose a mail on the left."))
         empty.setAlignment(Qt.AlignCenter)
         self.reader.addWidget(empty)
         self.reader.addWidget(rw)
@@ -755,14 +761,14 @@ class Main(QMainWindow):
         prev.clicked.connect(lambda: self._month(-1))
         nxt = QPushButton("▶")
         nxt.clicked.connect(lambda: self._month(1))
-        today = QPushButton("Today")
+        today = QPushButton(_t("Today"))
         today.clicked.connect(self._today)
         self.month_lab = QLabel()
         self.month_lab.setStyleSheet("font-size:18px; font-weight:700;")
-        newev = QPushButton("+ Event")
+        newev = QPushButton(_t("+ Event"))
         ui.primary(newev)
         newev.clicked.connect(lambda: self.new_event(self.month.sel))
-        newcal = QPushButton("+ Calendar")
+        newcal = QPushButton(_t("+ Calendar"))
         newcal.clicked.connect(self.new_calendar)
         for w in (prev, today, nxt, self.month_lab):
             ch.addWidget(w)
@@ -783,11 +789,11 @@ class Main(QMainWindow):
         tv = QVBoxLayout(tasks)
         tr = QHBoxLayout()
         self.task_new = QLineEdit()
-        self.task_new.setPlaceholderText("New task … (Enter)")
+        self.task_new.setPlaceholderText(_t("New task … (Enter)"))
         self.task_new.returnPressed.connect(self.add_task)
         self.task_due = QDateEdit(QDate.currentDate())
         self.task_due.setCalendarPopup(True)
-        self.task_has_due = QCheckBox("due")
+        self.task_has_due = QCheckBox(_t("due"))
         tr.addWidget(self.task_new, 1)
         tr.addWidget(self.task_has_due)
         tr.addWidget(self.task_due)
@@ -797,7 +803,7 @@ class Main(QMainWindow):
         self.task_list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.task_list.customContextMenuRequested.connect(self._task_menu)
         tv.addWidget(self.task_list, 1)
-        self.show_done = QCheckBox("Show done tasks")
+        self.show_done = QCheckBox(_t("Show done tasks"))
         self.show_done.toggled.connect(lambda _s: self.fill_tasks())
         tv.addWidget(self.show_done)
         # ---- pages
@@ -811,7 +817,7 @@ class Main(QMainWindow):
         wl.setWordWrap(True)
         wl.setAlignment(Qt.AlignCenter)
         wv.addWidget(wl)
-        wb = QPushButton("+ Add an e-mail account")
+        wb = QPushButton(_t("+ Add an e-mail account"))
         ui.primary(wb)
         wb.clicked.connect(self.add_account)
         wv.addWidget(wb, 0, Qt.AlignCenter)
@@ -869,7 +875,7 @@ class Main(QMainWindow):
             a.triggered.connect(fn)
             menu.addAction(a)
             return a
-        fm = mb.addMenu("File")
+        fm = mb.addMenu(_t("File"))
         act(fm, "Write a mail", lambda: self.compose(), "Ctrl+N")
         act(fm, "Get mail now", self.sync_all, "F5")
         fm.addSeparator()
@@ -878,7 +884,7 @@ class Main(QMainWindow):
         act(fm, "Import calendar (.ics) …", self.import_ics_file)
         fm.addSeparator()
         act(fm, "Exit", self.close, "Ctrl+Q")
-        mm_ = mb.addMenu("Message")
+        mm_ = mb.addMenu(_t("Message"))
         act(mm_, "Reply", lambda: self.reply(False), "Ctrl+R")
         act(mm_, "Reply all", lambda: self.reply(True), "Ctrl+Shift+R")
         act(mm_, "Forward", self.forward, "Ctrl+L")
@@ -887,7 +893,7 @@ class Main(QMainWindow):
         act(mm_, "Mark as unread", self.mark_unread, "U")
         act(mm_, "Star", self.star, "S")
         act(mm_, "Find", lambda: (self.search.setFocus(), self.search.selectAll()), "Ctrl+F")
-        vm = mb.addMenu("Go")
+        vm = mb.addMenu(_t("Go"))
         act(vm, "Mail", lambda: self._goto("mail"), "Ctrl+1")
         act(vm, "Calendar", lambda: self._goto("calendar"), "Ctrl+2")
         act(vm, "Tasks", lambda: self._goto("tasks"), "Ctrl+3")
@@ -1054,9 +1060,9 @@ class Main(QMainWindow):
         if acc is None:
             return
         m = QMenu(self)
-        m.addAction("Get mail now", lambda: self.workers[acc.id].do("sync"))
-        m.addAction("Account settings …", lambda: self.add_account(acc))
-        m.addAction("Remove this account …", lambda: self.remove_account(acc))
+        m.addAction(_t("Get mail now"), lambda: self.workers[acc.id].do("sync"))
+        m.addAction(_t("Account settings …"), lambda: self.add_account(acc))
+        m.addAction(_t("Remove this account …"), lambda: self.remove_account(acc))
         m.exec(self.nav.mapToGlobal(pos))
 
     # ---- list
@@ -1094,7 +1100,7 @@ class Main(QMainWindow):
         aid, folder = self.cur
         uid = it.data(0, Qt.UserRole)
         self.r_subject.setText(it.text(2))
-        self.r_from.setText("Loading …")
+        self.r_from.setText(_t("Loading …"))
         self.view.setHtml("")
         self.reader.setCurrentIndex(1)
         self.workers[aid].do("open", folder, uid)
@@ -1139,10 +1145,10 @@ class Main(QMainWindow):
             b = QToolButton()
             b.setText(f"📎 {a['name']} ({max(1, a['size'] // 1024)} KB)")
             m = QMenu(b)
-            m.addAction("Open", lambda a=a: self.open_attachment(a))
-            m.addAction("Save as …", lambda a=a: self.save_attachment(a))
+            m.addAction(_t("Open"), lambda a=a: self.open_attachment(a))
+            m.addAction(_t("Save as …"), lambda a=a: self.save_attachment(a))
             if a["name"].lower().endswith(".ics") or a["mime"] == "text/calendar":
-                m.addAction("Add to my calendar", lambda a=a: self.add_invite(a))
+                m.addAction(_t("Add to my calendar"), lambda a=a: self.add_invite(a))
             b.setMenu(m)
             b.setPopupMode(QToolButton.InstantPopup)
             self.att_lay.addWidget(b)
@@ -1171,14 +1177,14 @@ class Main(QMainWindow):
         QDesktopServices.openUrl(QUrl.fromLocalFile(p))
 
     def save_attachment(self, a):
-        p, _ = QFileDialog.getSaveFileName(self, "Save attachment", os.path.join(os.path.expanduser("~"), a["name"]))
+        p, _ = QFileDialog.getSaveFileName(self, _t("Save attachment"), os.path.join(os.path.expanduser("~"), a["name"]))
         if p:
             with open(p, "wb") as f:
                 f.write(a["data"])
 
     def add_invite(self, a):
         names = [c.name for c in self.cals.calendars()]
-        name, ok = QInputDialog.getItem(self, "Add to calendar", "Calendar:", names, 0, False)
+        name, ok = QInputDialog.getItem(self, _t("Add to calendar"), "Calendar:", names, 0, False)
         if ok:
             n = self.cals.import_ics(a["data"], name)
             self.month.update()
@@ -1188,16 +1194,16 @@ class Main(QMainWindow):
         if self.list.itemAt(pos) is None:
             return
         m = QMenu(self)
-        m.addAction("Reply", lambda: self.reply(False))
-        m.addAction("Forward", self.forward)
-        m.addAction("Mark as unread", self.mark_unread)
-        m.addAction("Star", self.star)
-        move = m.addMenu("Move to")
+        m.addAction(_t("Reply"), lambda: self.reply(False))
+        m.addAction(_t("Forward"), self.forward)
+        m.addAction(_t("Mark as unread"), self.mark_unread)
+        m.addAction(_t("Star"), self.star)
+        move = m.addMenu(_t("Move to"))
         aid = self.cur[0]
         for row in self.store.folders(aid):
             move.addAction(net.label(row["name"]), lambda n=row["name"]: self.move_to(n))
-        m.addAction("Archive", self.archive)
-        m.addAction("Delete", self.delete)
+        m.addAction(_t("Archive"), self.archive)
+        m.addAction(_t("Delete"), self.delete)
         m.exec(self.list.viewport().mapToGlobal(pos))
 
     def _sel_uid(self):
@@ -1302,7 +1308,7 @@ class Main(QMainWindow):
         if c is not None:
             c.done(err)
         if not err:
-            self.state.setText("Sent ✓")
+            self.state.setText(_t("Sent ✓"))
 
     # ---- calendar
     def _month(self, k):
@@ -1352,13 +1358,13 @@ class Main(QMainWindow):
             self._day_picked(self.month.sel)
 
     def new_calendar(self):
-        name, ok = QInputDialog.getText(self, "New calendar", "Name (e.g. Work, Family):")
+        name, ok = QInputDialog.getText(self, _t("New calendar"), "Name (e.g. Work, Family):")
         if ok and name.strip():
             self.cals.add_calendar(name)
             self.month.update()
 
     def choose_cal_folder(self):
-        d = QFileDialog.getExistingDirectory(self, "Calendar folder", self.cals.folder)
+        d = QFileDialog.getExistingDirectory(self, _t("Calendar folder"), self.cals.folder)
         if d:
             settings().setValue("calfolder", d)
             self.cals = calk.Calendars(d)
@@ -1366,10 +1372,10 @@ class Main(QMainWindow):
             self.fill_tasks()
 
     def import_ics_file(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Import calendar", os.path.expanduser("~"), "Calendar (*.ics)")
+        f, _ = QFileDialog.getOpenFileName(self, _t("Import calendar"), os.path.expanduser("~"), "Calendar (*.ics)")
         if f:
             names = [c.name for c in self.cals.calendars()]
-            name, ok = QInputDialog.getItem(self, "Import", "Into calendar:", names, 0, False)
+            name, ok = QInputDialog.getItem(self, _t("Import"), "Into calendar:", names, 0, False)
             if ok:
                 with open(f, "rb") as fh:
                     n = self.cals.import_ics(fh.read(), name)
@@ -1387,7 +1393,7 @@ class Main(QMainWindow):
             if self.tray is not None:
                 self.tray.showMessage("Reminder", text, self.icon, 15000)
             else:
-                QMessageBox.information(self, "Reminder", text)
+                QMessageBox.information(self, _t("Reminder"), text)
 
     # ---- tasks
     def fill_tasks(self):
@@ -1429,7 +1435,7 @@ class Main(QMainWindow):
             return
         uid = it.data(Qt.UserRole)[0]
         m = QMenu(self)
-        m.addAction("Delete task", lambda: (self.cals.delete_task(uid), self.fill_tasks()))
+        m.addAction(_t("Delete task"), lambda: (self.cals.delete_task(uid), self.fill_tasks()))
         m.exec(self.task_list.mapToGlobal(pos))
 
     def closeEvent(self, e):
@@ -1459,7 +1465,7 @@ def main():
     def _open(p):
         if p.lower().endswith(".ics"):
             names = [c.name for c in w.cals.calendars()]
-            name, ok = QInputDialog.getItem(w, "Add to calendar", "Calendar:", names, 0, False)
+            name, ok = QInputDialog.getItem(w, _t("Add to calendar"), "Calendar:", names, 0, False)
             if ok:
                 with open(p, "rb") as fh:
                     w.cals.import_ics(fh.read(), name)
