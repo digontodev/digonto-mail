@@ -46,10 +46,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Dg.PAPER) }
-        bar = header("Digonto Mail", "", null)
+        bar = header(tr("Digonto Mail"), "", null)
         subtitle = ((bar.getChildAt(1) as LinearLayout).getChildAt(1) as TextView)
         headerAction(bar, "🔍") { askSearch() }
-        headerAction(bar, "Folders") { pickFolder() }
+        headerAction(bar, tr("Folders")) { pickFolder() }
         root.addView(bar)
         val scroll = ScrollView(this)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(90)) }
@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         val frame = FrameLayout(this)
         frame.addView(scroll)
         frame.addView(TextView(this).apply {
-            text = "✎  Write"; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            text = tr("✎  Write"); textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setPadding(dp(22), dp(14), dp(22), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Dg.ROSE, Dg.AMBER)).apply { cornerRadius = dpf(28f) }
             elevation = dpf(6f)
@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(18), dp(18)) })
         root.addView(frame, LinearLayout.LayoutParams(MATCH, 0, 1f))
         setContentView(root)
-        if (savedInstanceState == null) Splash.show(this, "Digonto Mail")
+        if (savedInstanceState == null) Splash.show(this, tr("Digonto Mail"))
     }
 
     private fun account(): Account? {
@@ -80,21 +80,21 @@ class MainActivity : AppCompatActivity() {
         val acc = account()
         if (acc == null) { welcome(); return }
         subtitle.text = acc.email + " · " + pretty(Conns.folder) + (search?.let { " · \"$it\"" } ?: "")
-        val status = TextView(this).apply { text = "Loading…"; textSize = 14f; setTextColor(Dg.SOFT); setPadding(dp(8), dp(12), 0, dp(12)) }
+        val status = TextView(this).apply { text = tr("Loading…"); textSize = 14f; setTextColor(Dg.SOFT); setPadding(dp(8), dp(12), 0, dp(12)) }
         body.addView(status)
         lifecycleScope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { Conns.get(this@MainActivity, acc).list(Conns.folder, 60, search) } }
             body.removeAllViews()
             r.onSuccess { list ->
                 if (search != null) body.addView(chip("✕  Search: $search") { search = null; load() })
-                if (list.isEmpty()) body.addView(TextView(this@MainActivity).apply { text = "No messages."; textSize = 14f; setTextColor(Dg.SOFT); setPadding(dp(8), dp(12), 0, 0) })
+                if (list.isEmpty()) body.addView(TextView(this@MainActivity).apply { text = tr("No messages."); textSize = 14f; setTextColor(Dg.SOFT); setPadding(dp(8), dp(12), 0, 0) })
                 list.forEach { h -> body.addView(row(acc, h), LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) }) }
-                body.addView(TextView(this@MainActivity).apply { text = "↻ Refresh"; textSize = 14f; setTextColor(Dg.WINE); gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(14)); setOnClickListener { load() } })
+                body.addView(TextView(this@MainActivity).apply { text = tr("↻ Refresh"); textSize = 14f; setTextColor(Dg.WINE); gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(14)); setOnClickListener { load() } })
             }.onFailure { e ->
                 Conns.drop(acc.id)
                 body.addView(TextView(this@MainActivity).apply { text = friendly(e); textSize = 14f; setTextColor(Dg.ACCENT); setPadding(dp(8), dp(12), dp(8), dp(12)) })
-                body.addView(plainButton("Try again") { load() })
-                body.addView(plainButton("Account settings") { startActivity(Intent(this@MainActivity, AccountActivity::class.java).putExtra("account", acc.id)) }
+                body.addView(plainButton(tr("Try again")) { load() })
+                body.addView(plainButton(tr("Account settings")) { startActivity(Intent(this@MainActivity, AccountActivity::class.java).putExtra("account", acc.id)) }
                     .lp(MATCH, WRAP).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             }
         }
@@ -127,22 +127,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun welcome() {
-        subtitle.text = "E-mail on your phone - no account with us"
+        subtitle.text = tr("E-mail on your phone - no account with us")
         body.setPadding(dp(16), dp(16), dp(16), dp(16))
         body.addView(TextView(this).apply {
-            text = "Add your e-mail account. Digonto Mail talks straight to your provider (IMAP / SMTP); nothing goes through us. " +
+            text = tr("Add your e-mail account. Digonto Mail talks straight to your provider (IMAP / SMTP); nothing goes through us. ") +
                 "The password is kept encrypted on this phone."
             textSize = 14f; setTextColor(Dg.INK); setLineSpacing(0f, 1.15f)
         })
-        body.addView(mainButton("Add an account") { startActivity(Intent(this, AccountActivity::class.java)) }.lp(MATCH, WRAP).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(16) })
+        body.addView(mainButton(tr("Add an account")) { startActivity(Intent(this, AccountActivity::class.java)) }.lp(MATCH, WRAP).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(16) })
     }
 
     private fun askSearch() {
         if (account() == null) return
-        val f = field("Words in subject, sender or text", search ?: "")
+        val f = field(tr("Words in subject, sender or text"), search ?: "")
         AlertDialog.Builder(this).setTitle("Search ${pretty(Conns.folder)}").setView(FrameLayout(this).apply { setPadding(dp(20), 0, dp(20), 0); addView(f) })
-            .setPositiveButton("Search") { _, _ -> search = f.text.toString().trim().ifEmpty { null }; load() }
-            .setNegativeButton("Cancel", null).show()
+            .setPositiveButton(tr("Search")) { _, _ -> search = f.text.toString().trim().ifEmpty { null }; load() }
+            .setNegativeButton(tr("Cancel"), null).show()
     }
 
     private fun pickFolder() {

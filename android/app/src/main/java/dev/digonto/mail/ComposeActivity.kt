@@ -32,15 +32,15 @@ class ComposeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val accounts = AccountStore.all(this)
         var acc = intent.getStringExtra("account")?.let { AccountStore.get(this, it) } ?: accounts.firstOrNull()
-        if (acc == null) { Toast.makeText(this, "Add an e-mail account first", Toast.LENGTH_LONG).show(); startActivity(Intent(this, AccountActivity::class.java)); finish(); return }
+        if (acc == null) { Toast.makeText(this, tr("Add an e-mail account first"), Toast.LENGTH_LONG).show(); startActivity(Intent(this, AccountActivity::class.java)); finish(); return }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Dg.PAPER) }
-        val bar = header("New message", acc.email, null)
+        val bar = header(tr("New message"), acc.email, null)
         val subtitle = ((bar.getChildAt(1) as LinearLayout).getChildAt(1) as TextView)
         if (accounts.size > 1) subtitle.setOnClickListener {
             AlertDialog.Builder(this).setItems(accounts.map { it.email }.toTypedArray()) { _, w -> acc = accounts[w]; subtitle.text = accounts[w].email }.show()
         }
         headerAction(bar, "📎") { attach.launch(arrayOf("*/*")) }
-        val sendBtn = headerAction(bar, "Send") {}
+        val sendBtn = headerAction(bar, tr("Send")) {}
         root.addView(bar)
         val scroll = ScrollView(this)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(8), dp(14), dp(24)) }
@@ -50,12 +50,12 @@ class ComposeActivity : AppCompatActivity() {
         // what we were given: reply/forward extras, a mailto: link, or another app's Share
         val data = intent.data
         val mailto = if (data?.scheme == "mailto") data else null
-        val to = field("To", intent.getStringExtra("to") ?: mailto?.schemeSpecificPart?.substringBefore('?') ?: intent.getStringArrayExtra(Intent.EXTRA_EMAIL)?.joinToString(", ") ?: "")
+        val to = field(tr("To"), intent.getStringExtra("to") ?: mailto?.schemeSpecificPart?.substringBefore('?') ?: intent.getStringArrayExtra(Intent.EXTRA_EMAIL)?.joinToString(", ") ?: "")
             .apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS }
-        val cc = field("Cc", intent.getStringExtra("cc") ?: "")
-        val bcc = field("Bcc", "")
-        val subject = field("Subject", intent.getStringExtra("subject") ?: intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: mailto?.getQueryParameter("subject") ?: "")
-        val text = field("Message", intent.getStringExtra("body") ?: intent.getStringExtra(Intent.EXTRA_TEXT) ?: mailto?.getQueryParameter("body") ?: "").apply {
+        val cc = field(tr("Cc"), intent.getStringExtra("cc") ?: "")
+        val bcc = field(tr("Bcc"), "")
+        val subject = field(tr("Subject"), intent.getStringExtra("subject") ?: intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: mailto?.getQueryParameter("subject") ?: "")
+        val text = field(tr("Message"), intent.getStringExtra("body") ?: intent.getStringExtra(Intent.EXTRA_TEXT) ?: mailto?.getQueryParameter("body") ?: "").apply {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 10; gravity = android.view.Gravity.TOP
         }
@@ -74,8 +74,8 @@ class ComposeActivity : AppCompatActivity() {
             if (sending) return@setOnClickListener
             if (!to.text.contains('@')) { to.error = "Who is it for?"; return@setOnClickListener }
             if (subject.text.isBlank()) {
-                AlertDialog.Builder(this).setMessage("Send without a subject?").setPositiveButton("Send") { _, _ -> send(acc!!, to.text.toString(), cc.text.toString(), bcc.text.toString(), subject.text.toString(), text.text.toString()) }
-                    .setNegativeButton("Cancel", null).show()
+                AlertDialog.Builder(this).setMessage(tr("Send without a subject?")).setPositiveButton(tr("Send")) { _, _ -> send(acc!!, to.text.toString(), cc.text.toString(), bcc.text.toString(), subject.text.toString(), text.text.toString()) }
+                    .setNegativeButton(tr("Cancel"), null).show()
             } else send(acc!!, to.text.toString(), cc.text.toString(), bcc.text.toString(), subject.text.toString(), text.text.toString())
         }
     }
@@ -92,7 +92,7 @@ class ComposeActivity : AppCompatActivity() {
 
     private fun send(acc: Account, to: String, cc: String, bcc: String, subject: String, body: String) {
         sending = true
-        Toast.makeText(this, "Sending…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tr("Sending…"), Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             val r = withContext(Dispatchers.IO) {
                 runCatching {
@@ -103,8 +103,8 @@ class ComposeActivity : AppCompatActivity() {
                 }
             }
             sending = false
-            r.onSuccess { Toast.makeText(this@ComposeActivity, "Sent", Toast.LENGTH_SHORT).show(); finish() }
-             .onFailure { AlertDialog.Builder(this@ComposeActivity).setTitle("Not sent").setMessage(friendly(it)).setPositiveButton("OK", null).show() }
+            r.onSuccess { Toast.makeText(this@ComposeActivity, tr("Sent"), Toast.LENGTH_SHORT).show(); finish() }
+             .onFailure { AlertDialog.Builder(this@ComposeActivity).setTitle(tr("Not sent")).setMessage(friendly(it)).setPositiveButton(tr("OK"), null).show() }
         }
     }
 }

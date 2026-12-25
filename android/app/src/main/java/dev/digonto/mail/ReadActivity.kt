@@ -48,8 +48,8 @@ class ReadActivity : AppCompatActivity() {
         folder = intent.getStringExtra("folder") ?: "INBOX"
         uid = intent.getLongExtra("uid", 0)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Dg.PAPER) }
-        val bar = header("Message", null) { finish() }
-        headerAction(bar, "Reply") { compose("reply") }
+        val bar = header(tr("Message"), null) { finish() }
+        headerAction(bar, tr("Reply")) { compose("reply") }
         headerAction(bar, "⋯") { more() }
         root.addView(bar)
         val scroll = ScrollView(this)
@@ -62,7 +62,7 @@ class ReadActivity : AppCompatActivity() {
 
     private fun load() {
         body.removeAllViews()
-        body.addView(TextView(this).apply { text = "Loading…"; setTextColor(Dg.SOFT) })
+        body.addView(TextView(this).apply { text = tr("Loading…"); setTextColor(Dg.SOFT) })
         lifecycleScope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { Conns.get(this@ReadActivity, acc).read(folder, uid) } }
             r.onSuccess { msg = it; show(it, images = false) }.onFailure { body.removeAllViews(); body.addView(TextView(this@ReadActivity).apply { text = friendly(it); setTextColor(Dg.ACCENT) }) }
@@ -86,7 +86,7 @@ class ReadActivity : AppCompatActivity() {
         val html = m.html
         if (html != null) {
             if (!images && Text.hasRemoteImages(html)) body.addView(TextView(this).apply {
-                text = "Pictures from the internet are off (they can tell the sender you read this).  Show them"
+                text = tr("Pictures from the internet are off (they can tell the sender you read this).  Show them")
                 textSize = 13f; setTextColor(Dg.WINE); setPadding(dp(10), dp(8), dp(10), dp(8))
                 background = GradientDrawable().apply { cornerRadius = dpf(10f); setColor(0xFFFFE1C2.toInt()) }
                 setOnClickListener { show(m, images = true) }
@@ -100,8 +100,8 @@ class ReadActivity : AppCompatActivity() {
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                         val u = req.url
-                        AlertDialog.Builder(this@ReadActivity).setTitle("Open this link?").setMessage(u.toString())
-                            .setPositiveButton("Open") { _, _ -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) } }.setNegativeButton("Cancel", null).show()
+                        AlertDialog.Builder(this@ReadActivity).setTitle(tr("Open this link?")).setMessage(u.toString())
+                            .setPositiveButton(tr("Open")) { _, _ -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) } }.setNegativeButton(tr("Cancel"), null).show()
                         return true
                     }
                 }
@@ -113,8 +113,8 @@ class ReadActivity : AppCompatActivity() {
                 android.text.util.Linkify.addLinks(this, android.text.util.Linkify.WEB_URLS or android.text.util.Linkify.EMAIL_ADDRESSES) })
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(16), 0, 0) }
-        row.addView(plainButton("Reply all") { compose("all") }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(8) })
-        row.addView(plainButton("Forward") { compose("fwd") }, LinearLayout.LayoutParams(0, WRAP, 1f))
+        row.addView(plainButton(tr("Reply all")) { compose("all") }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(8) })
+        row.addView(plainButton(tr("Forward")) { compose("fwd") }, LinearLayout.LayoutParams(0, WRAP, 1f))
         body.addView(row)
     }
 
@@ -132,7 +132,7 @@ class ReadActivity : AppCompatActivity() {
     }
 
     private fun more() {
-        AlertDialog.Builder(this).setItems(arrayOf("Mark as unread", "Star / unstar", "Delete")) { _, w ->
+        AlertDialog.Builder(this).setItems(arrayOf(tr("Mark as unread"), tr("Star / unstar"), tr("Delete"))) { _, w ->
             lifecycleScope.launch {
                 val r = withContext(Dispatchers.IO) {
                     runCatching {
@@ -144,7 +144,7 @@ class ReadActivity : AppCompatActivity() {
                         }
                     }
                 }
-                r.onSuccess { if (w != 1) finish() else Toast.makeText(this@ReadActivity, "Starred", Toast.LENGTH_SHORT).show() }
+                r.onSuccess { if (w != 1) finish() else Toast.makeText(this@ReadActivity, tr("Starred"), Toast.LENGTH_SHORT).show() }
                  .onFailure { Toast.makeText(this@ReadActivity, friendly(it), Toast.LENGTH_LONG).show() }
             }
         }.show()
