@@ -80,7 +80,7 @@ class ReadActivity : AppCompatActivity() {
         for (a in m.attachments) body.addView(TextView(this).apply {
             text = "📎  ${a.name}" + (if (a.size > 0) "  ·  ${if (a.size > 1048576) "%.1f MB".format(a.size / 1048576.0) else "${maxOf(1, a.size / 1024)} KB"}" else "")
             textSize = 14f; setTextColor(Dg.INK); setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = GradientDrawable().apply { cornerRadius = dpf(10f); setColor(Color.WHITE); setStroke(dp(1), Dg.LINE) }
+            background = GradientDrawable().apply { cornerRadius = dpf(10f); setColor(Dg.CARD); setStroke(dp(1), Dg.LINE) }
             setOnClickListener { pendingAttachment = a; saveAtt.launch(a.name) }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) })
         val html = m.html

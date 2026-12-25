@@ -85,7 +85,7 @@ class ComposeActivity : AppCompatActivity() {
         files.add(u to name)
         attachList.addView(TextView(this).apply {
             text = "📎  $name   ✕"; textSize = 14f; setTextColor(Dg.INK); setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = GradientDrawable().apply { cornerRadius = dpf(10f); setColor(Color.WHITE); setStroke(dp(1), Dg.LINE) }
+            background = GradientDrawable().apply { cornerRadius = dpf(10f); setColor(Dg.CARD); setStroke(dp(1), Dg.LINE) }
             setOnClickListener { files.removeAll { it.first == u }; attachList.removeView(this) }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) })
     }
