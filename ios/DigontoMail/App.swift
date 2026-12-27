@@ -129,6 +129,7 @@ struct MailboxView: View {
     @State private var search = ""
     @State private var editing: Account?
     @State private var adding = false
+    @State private var drawer = false
 
     var body: some View {
         NavigationStack {
@@ -154,6 +155,8 @@ struct MailboxView: View {
                 .onSubmit(of: .search) { Task { await load() } }
                 .onChange(of: search) { _, v in if v.isEmpty { Task { await load() } } }
             }
+            .overlay { if drawer { side } }
+            .animation(.easeOut(duration: 0.2), value: drawer)
             .navigationBarHidden(true)
             .navigationDestination(for: Header.self) { h in ReadView(acc: acc, folder: box.folder, header: h) { await load() } }
             .task { await start() }
@@ -162,29 +165,98 @@ struct MailboxView: View {
         }
     }
 
+    private func initial(_ a: Account) -> String { String(a.email.first ?? "?").uppercased() }
+
+    private func avatar(_ a: Account, size: CGFloat) -> some View {
+        Text(initial(a)).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(.white)
+            .frame(width: size, height: size).background(Circle().fill(Dg.main))
+    }
+
+    /** top bar: the account picture on the left (like Outlook) opens accounts, folders and settings */
     private var head: some View {
         HStack(spacing: 12) {
-            Menu {
-                ForEach(box.folders, id: \.self) { f in Button(MailBox.label(f)) { box.folder = f; Task { await load() } } }
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 4) { Text(MailBox.label(box.folder)).font(.title2.bold()); Image(systemName: "chevron.down").font(.caption.bold()) }
-                    Text(acc.email).font(.caption).opacity(0.8)
-                }.foregroundStyle(.white)
-            }
+            Button { drawer = true } label: {
+                HStack(spacing: 12) {
+                    avatar(acc, size: 42).overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 2))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(MailBox.label(box.folder)).font(.title2.bold())
+                        Text(acc.email).font(.caption).opacity(0.8).lineLimit(1)
+                    }.foregroundStyle(.white)
+                }
+            }.accessibilityLabel("Accounts and folders")
             Spacer()
-            Menu {
-                ForEach(box.accounts) { a in Button(a.email) { box.choose(a) } }
-                Divider()
-                Button("Add an account") { adding = true }
-                Button("Edit this account") { editing = acc }
-            } label: { Image(systemName: "person.crop.circle").font(.title2).foregroundStyle(.white) }
             Button { box.compose = Draft() } label: {
                 Image(systemName: "square.and.pencil").font(.title3.bold()).foregroundStyle(.white).padding(10).background(Circle().fill(Dg.main))
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .background(Dg.dusk.ignoresSafeArea(edges: .top))
+    }
+
+    private func icon(_ f: String) -> String {
+        let l = f.lowercased()
+        if l == "inbox" { return "tray" }
+        if l.contains("sent") || l.contains("gesendet") { return "paperplane" }
+        if l.contains("draft") || l.contains("entw") { return "doc" }
+        if l.contains("trash") || l.contains("papierkorb") || l.contains("bin") { return "trash" }
+        if l.contains("spam") || l.contains("junk") { return "exclamationmark.octagon" }
+        return "folder"
+    }
+
+    /** the side panel that slides in from the left */
+    private var side: some View {
+        ZStack(alignment: .leading) {
+            Color.black.opacity(0.45).ignoresSafeArea().onTapGesture { drawer = false }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Digonto Mail").font(.title2.bold())
+                        Text(acc.email).font(.caption).opacity(0.85)
+                    }.foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 18).background(Dg.dusk)
+                    sectionTitle("Accounts")
+                    ForEach(box.accounts) { a in
+                        Button { drawer = false; if a.id != acc.id { box.choose(a) } } label: {
+                            HStack(spacing: 12) {
+                                avatar(a, size: 38)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(a.name.isEmpty ? String(a.email.split(separator: "@").first ?? "") : a.name).font(a.id == acc.id ? .body.bold() : .body).foregroundStyle(Dg.ink)
+                                    Text(a.email).font(.caption).foregroundStyle(Dg.soft).lineLimit(1)
+                                }
+                                Spacer()
+                                if a.id == acc.id { Image(systemName: "checkmark").foregroundStyle(Dg.rose) }
+                            }.padding(.horizontal, 16).padding(.vertical, 8)
+                            .background(a.id == acc.id ? Dg.rose.opacity(0.12) : .clear)
+                        }
+                    }
+                    line("plus", "Add an account") { drawer = false; adding = true }
+                    sectionTitle("Folders")
+                    ForEach(box.folders, id: \.self) { f in
+                        line(icon(f), MailBox.label(f), selected: f == box.folder) { drawer = false; box.folder = f; Task { await load() } }
+                    }
+                    Divider().padding(.vertical, 8)
+                    line("gearshape", "Settings of this account") { drawer = false; editing = acc }
+                }.padding(.bottom, 24)
+            }
+            .frame(width: min(340, UIScreen.main.bounds.width * 0.82))
+            .background(Dg.card.ignoresSafeArea())
+            .transition(.move(edge: .leading))
+        }
+    }
+
+    private func sectionTitle(_ t: String) -> some View {
+        Text(t.uppercased()).font(.caption.bold()).foregroundStyle(Dg.soft).padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 6)
+    }
+
+    private func line(_ sf: String, _ t: String, selected: Bool = false, go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            HStack(spacing: 14) {
+                Image(systemName: sf).frame(width: 24).foregroundStyle(Dg.rose)
+                Text(t).font(selected ? .body.bold() : .body).foregroundStyle(Dg.ink)
+                Spacer()
+            }.padding(.horizontal, 20).padding(.vertical, 12)
+            .background(selected ? Dg.rose.opacity(0.12) : .clear)
+        }
     }
 
     private func row(_ h: Header) -> some View {
